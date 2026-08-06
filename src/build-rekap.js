@@ -31,10 +31,10 @@ var TIM_DATA_FOLDER_ID = '10vC-nbNQZlcNvCpUMcf54xKfNReB41o1';
 
 // ISI DENGAN SPREADSHEET ID RESPONS SETELAH KEEMPAT FORM DIBUAT DAN DIJALANKAN
 var SOURCE_SHEETS_REKAP = [
-  { label: 'Satuan Pendidikan', spreadsheetId: '' },
-  { label: 'Fasda', spreadsheetId: '' },
-  { label: 'Fasnas', spreadsheetId: '' },
-  { label: 'FGD', spreadsheetId: '' }
+  { label: 'Satuan Pendidikan', spreadsheetId: '1mWi6Wd2VPujwyn5HyOopGJr3gl4lxYz0KSr9zkbrjwk' },
+  { label: 'Fasda', spreadsheetId: '1BXXfBYd81obWfwm3Hns8scZuUX4cf7xuxDTjeR6T94Q' },
+  { label: 'Fasnas', spreadsheetId: '1krrdt0XtYkVNHI4PINewpel5VEKl6w9jmG8dmHLXHHU' },
+  { label: 'FGD', spreadsheetId: '1_kRsA0keal7mX5TerV8sp9wvtuU8IrX12Xc4tDSc-eE' }
 ];
 
 function buildRekap() {
