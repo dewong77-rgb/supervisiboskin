@@ -201,6 +201,19 @@ function buildFormFgd() {
 
   var ss = SpreadsheetApp.create('Respons - Notulensi FGD BOSP 2026');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  // SpreadsheetApp.create() bikin 'Sheet1' default yang kosong; setDestination
+  // menambah sheet baru untuk respons form di sebelahnya, bukan menggantikannya.
+  // Hapus sheet yang benar-benar kosong (bukan asumsi index) supaya sheet respons
+  // jadi satu-satunya sheet — lebih aman daripada menebak urutan atau nama sheet,
+  // yang bisa beda tergantung locale akun Google.
+  var semuaSheet = ss.getSheets();
+  if (semuaSheet.length > 1) {
+    semuaSheet.forEach(function(sh) {
+      if (sh.getLastRow() === 0 && sh.getLastColumn() === 0) {
+        ss.deleteSheet(sh);
+      }
+    });
+  }
   moveToTimDataFolderFgd_(ss.getId());
 
   Logger.log('FORM_ID_FGD: ' + form.getId());

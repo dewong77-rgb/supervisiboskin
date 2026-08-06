@@ -52,7 +52,7 @@ function buildRekap() {
 
   SOURCE_SHEETS_REKAP.forEach(function(src) {
     var sumberSs = SpreadsheetApp.openById(src.spreadsheetId);
-    var sumberSheet = sumberSs.getSheets()[0]; // sheet respons form selalu yang pertama
+    var sumberSheet = sumberSs.getSheets()[0]; // aman: sheet default kosong sudah dihapus di build-form-*.js
     var data = sumberSheet.getDataRange().getValues();
 
     var target = rekap.insertSheet(src.label);
