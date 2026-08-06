@@ -12,6 +12,7 @@ src/
   build-form-fasda.js               -> Wawancara Fasilitator Daerah (15 pertanyaan)
   build-form-fasnas.js              -> Wawancara Fasilitator Nasional (24 pertanyaan)
   build-form-fgd.js                 -> Notulensi FGD UPT & Dinas Pendidikan (85 item)
+  build-rekap.js                    -> Konsolidasi 4 sheet respons jadi satu file (Output 1)
   appsscript.json                   -> manifest Apps Script
 .clasp.json.example                 -> template, salin jadi .clasp.json
 ```
@@ -84,6 +85,15 @@ git push -u origin main
 Commit message jadi log revisi instrumen yang sebenarnya — bisa dilihat
 kapan pertanyaan mana berubah, dari versi apa ke versi apa, tanpa perlu buka
 file lama satu-satu.
+
+## Output 1 — rekap keseluruhan
+
+`build-rekap.js` menggabungkan data mentah dari keempat sheet respons jadi
+satu file, setelah keempat form live dan mulai terisi. Isi
+`SOURCE_SHEETS_REKAP` dengan ID spreadsheet respons masing-masing (ambil
+dari URL, bagian antara `/d/` dan `/edit`), lalu jalankan `buildRekap()`.
+Bisa dijalankan ulang kapan saja untuk snapshot terbaru — tiap jalan bikin
+file baru, bukan menimpa, supaya snapshot lama tetap tersimpan.
 
 ## Catatan per instrumen
 
