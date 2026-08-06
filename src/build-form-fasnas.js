@@ -8,13 +8,13 @@
  */
 
 var TIM_DATA_FOLDER_ID = '10vC-nbNQZlcNvCpUMcf54xKfNReB41o1';
-var FORM_ID = '';
+var FORM_ID_FASNAS = '';
 
 // ------------------------------------------------------------------
 // KONFIGURASI PERTANYAAN
 // ------------------------------------------------------------------
 
-var SECTIONS = [
+var SECTIONS_FASNAS = [
   {
     judul: 'Koordinasi Internal UPT sebagai Tindak Lanjut Bimtek Fasnas',
     pertanyaan: [
@@ -271,7 +271,7 @@ var SECTIONS = [
 // ------------------------------------------------------------------
 // BUILD
 // ------------------------------------------------------------------
-function buildForm() {
+function buildFormFasnas() {
   var form = FormApp.create('Wawancara Fasilitator Nasional (Fasnas) - BOSP Kinerja Terbaik 2026');
   form.setDescription(
     'PANDUAN WAWANCARA FASILITATOR NASIONAL. Instrumen ini TIDAK diisi langsung oleh ' +
@@ -282,17 +282,17 @@ function buildForm() {
   );
   form.setCollectEmail(false);
 
-  addIdentitySection_(form);
+  addIdentitySectionFasnas_(form);
 
   var tidakHadirGate = form.addMultipleChoiceItem();
   tidakHadirGate.setTitle('Apakah Fasilitator Nasional hadir dan bersedia diwawancarai di sesi ini?').setRequired(true);
 
-  var isiPage = form.addPageBreakItem().setTitle(SECTIONS[0].judul);
+  var isiPage = form.addPageBreakItem().setTitle(SECTIONS_FASNAS[0].judul);
   var lastSectionPage = isiPage;
-  SECTIONS.forEach(function(section, idx) {
+  SECTIONS_FASNAS.forEach(function(section, idx) {
     if (idx > 0) lastSectionPage = form.addPageBreakItem().setTitle(section.judul);
     section.pertanyaan.forEach(function(q) {
-      if (q.aktif) addQuestionItem_(form, q);
+      if (q.aktif) addQuestionItemFasnas_(form, q);
     });
   });
   form.addParagraphTextItem().setTitle('Saran Perbaikan');
@@ -308,31 +308,31 @@ function buildForm() {
 
   var ss = SpreadsheetApp.create('Respons - Wawancara Fasnas BOSP 2026');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  moveToTimDataFolder_(ss.getId());
+  moveToTimDataFolderFasnas_(ss.getId());
 
-  Logger.log('FORM_ID: ' + form.getId());
+  Logger.log('FORM_ID_FASNAS: ' + form.getId());
   Logger.log('Link isi: ' + form.getPublishedUrl());
   Logger.log('Link edit: ' + form.getEditUrl());
   Logger.log('Spreadsheet respons: ' + ss.getUrl());
 }
 
-function updateForm() {
-  if (!FORM_ID) { Logger.log('FORM_ID belum diisi.'); return; }
-  var form = FormApp.openById(FORM_ID);
+function updateFormFasnas() {
+  if (!FORM_ID_FASNAS) { Logger.log('FORM_ID_FASNAS belum diisi.'); return; }
+  var form = FormApp.openById(FORM_ID_FASNAS);
   var items = form.getItems();
   for (var i = items.length - 1; i >= 0; i--) form.deleteItem(items[i]);
 
-  addIdentitySection_(form);
+  addIdentitySectionFasnas_(form);
 
   var tidakHadirGate = form.addMultipleChoiceItem();
   tidakHadirGate.setTitle('Apakah Fasilitator Nasional hadir dan bersedia diwawancarai di sesi ini?').setRequired(true);
 
-  var isiPage = form.addPageBreakItem().setTitle(SECTIONS[0].judul);
+  var isiPage = form.addPageBreakItem().setTitle(SECTIONS_FASNAS[0].judul);
   var lastSectionPage = isiPage;
-  SECTIONS.forEach(function(section, idx) {
+  SECTIONS_FASNAS.forEach(function(section, idx) {
     if (idx > 0) lastSectionPage = form.addPageBreakItem().setTitle(section.judul);
     section.pertanyaan.forEach(function(q) {
-      if (q.aktif) addQuestionItem_(form, q);
+      if (q.aktif) addQuestionItemFasnas_(form, q);
     });
   });
   form.addParagraphTextItem().setTitle('Saran Perbaikan');
@@ -352,7 +352,7 @@ function updateForm() {
 // ------------------------------------------------------------------
 // HELPERS
 // ------------------------------------------------------------------
-function addIdentitySection_(form) {
+function addIdentitySectionFasnas_(form) {
   form.addSectionHeaderItem().setTitle('Identitas Petugas dan Responden');
   form.addTextItem().setTitle('Nama Petugas').setRequired(true);
   form.addDateItem().setTitle('Tanggal Wawancara').setRequired(true);
@@ -361,7 +361,7 @@ function addIdentitySection_(form) {
   form.addTextItem().setTitle('Kabupaten/Kota').setRequired(true);
 }
 
-function addQuestionItem_(form, q) {
+function addQuestionItemFasnas_(form, q) {
   if (q.groups) {
     var header = form.addSectionHeaderItem();
     header.setTitle(q.no + '. ' + q.title);
@@ -377,7 +377,7 @@ function addQuestionItem_(form, q) {
   }
 }
 
-function moveToTimDataFolder_(fileId) {
+function moveToTimDataFolderFasnas_(fileId) {
   var file = DriveApp.getFileById(fileId);
   var timData = DriveApp.getFolderById(TIM_DATA_FOLDER_ID);
   var bulan = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM');

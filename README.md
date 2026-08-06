@@ -1,18 +1,28 @@
-# Instrumen Satuan Pendidikan — BOSP Kinerja Terbaik 2026
+# Instrumen Supervisi BOSP Kinerja Terbaik 2026
 
-Project Apps Script (via `clasp`) untuk generate Google Form Kuesioner Satuan
-Pendidikan, supaya revisi instrumen tercatat riwayatnya di git — bukan cuma
-"versi terakhir menang" seperti kalau diedit langsung di editor Apps Script
-browser.
+Project Apps Script (via `clasp`) untuk generate keempat Google Form instrumen
+supervisi, supaya revisi tercatat riwayatnya di git — bukan cuma "versi
+terakhir menang" seperti kalau diedit langsung di editor Apps Script browser.
 
 ## Struktur
 
 ```
 src/
-  build-form-satuan-pendidikan.js   -> logika + config pertanyaan (QUESTIONS)
+  build-form-satuan-pendidikan.js   -> Kuesioner Satuan Pendidikan (29 pertanyaan, 2 entri/lokus)
+  build-form-fasda.js               -> Wawancara Fasilitator Daerah (15 pertanyaan)
+  build-form-fasnas.js              -> Wawancara Fasilitator Nasional (24 pertanyaan)
+  build-form-fgd.js                 -> Notulensi FGD UPT & Dinas Pendidikan (85 item)
   appsscript.json                   -> manifest Apps Script
 .clasp.json.example                 -> template, salin jadi .clasp.json
 ```
+
+Keempatnya di-push ke **satu** project Apps Script yang sama (satu
+`scriptId`), supaya Dewong buka satu tempat untuk kelola semuanya. Karena
+Apps Script menggabungkan semua file jadi satu namespace global, tiap fungsi
+dan variabel di keempat file diberi akhiran unik — `buildFormSatdik()`,
+`buildFormFasda()`, `buildFormFasnas()`, `buildFormFgd()`, dan seterusnya —
+supaya tidak saling timpa. Jangan hapus akhiran ini kalau menambah fungsi
+baru.
 
 ## Setup awal (sekali saja)
 
@@ -28,34 +38,30 @@ src/
 
 3. Buat project Apps Script baru dari folder ini:
    ```
-   clasp create --type standalone --title "Build Form - Kuesioner Satuan Pendidikan BOSP 2026" --rootDir ./src
+   clasp create --type standalone --title "Build Form - Instrumen Supervisi BOSP 2026" --rootDir ./src
    ```
    Ini otomatis membuat `.clasp.json` berisi `scriptId` punya sendiri.
-   Kalau sudah pernah buat project sebelumnya lewat script.google.com manual,
-   pakai `clasp clone <scriptId> --rootDir ./src` sebagai gantinya.
 
 4. Push kode ke project Apps Script:
    ```
    clasp push
    ```
 
-5. Buka di browser untuk menjalankan `buildForm()` pertama kali:
+5. Buka di browser untuk menjalankan fungsi `buildForm...()` satu-satu:
    ```
    clasp open
    ```
-   Jalankan `buildForm()`, izinkan otorisasi (Forms, Drive, Sheets). Cek
-   Logs — salin `FORM_ID` yang muncul, tempel ke variabel `FORM_ID` di
-   `src/build-form-satuan-pendidikan.js`, lalu `clasp push` sekali lagi
-   supaya `updateForm()` bisa dipakai untuk revisi berikutnya.
+   Pilih fungsi dari dropdown (`buildFormSatdik`, `buildFormFasda`,
+   `buildFormFasnas`, atau `buildFormFgd`) di toolbar editor, jalankan satu
+   per satu. Izinkan otorisasi (Forms, Drive, Sheets) saat diminta. Cek
+   Logs — salin `FORM_ID` yang muncul, tempel ke variabel `FORM_ID_...` yang
+   sesuai di file terkait, lalu `clasp push` sekali lagi supaya fungsi
+   `updateForm...()` bisa dipakai untuk revisi berikutnya.
 
 ## Setup GitHub (sekali saja)
 
 ```
 cd bosp-instrumen-satdik
-git init
-git add .
-git commit -m "Setup awal: instrumen satuan pendidikan v1 (29 pertanyaan)"
-git branch -M main
 git remote add origin https://github.com/<username>/<nama-repo>.git
 git push -u origin main
 ```
@@ -65,22 +71,31 @@ git push -u origin main
 
 ## Alur kerja kalau instrumen direvisi
 
-1. Edit array `SECTIONS` / `SECTION_2025` di
-   `src/build-form-satuan-pendidikan.js`. Ikuti aturan aman/tidak aman yang
-   sudah ada di komentar atas file (jangan ubah title pertanyaan yang sudah
-   pernah dijawab, jangan hapus — nonaktifkan dengan `aktif: false`).
+1. Edit file instrumen yang relevan di `src/`. Ikuti aturan aman/tidak aman
+   yang sudah ada di komentar atas tiap file (jangan ubah title pertanyaan
+   yang sudah pernah dijawab, jangan hapus item — nonaktifkan dengan
+   `aktif: false`).
 2. `clasp push` — kirim perubahan ke Apps Script.
-3. Jalankan `updateForm()` (bukan `buildForm()`) dari editor Apps Script atau
-   lewat `clasp run updateForm` kalau sudah setup API executable.
-4. `git add . && git commit -m "Ver 3: <ringkas apa yang berubah dan kenapa>"`
+3. Jalankan `updateForm...()` yang sesuai (bukan `buildForm...()`) dari
+   editor Apps Script.
+4. `git add . && git commit -m "Ver X <instrumen>: <ringkas apa yang berubah dan kenapa>"`
 5. `git push`
 
 Commit message jadi log revisi instrumen yang sebenarnya — bisa dilihat
 kapan pertanyaan mana berubah, dari versi apa ke versi apa, tanpa perlu buka
 file lama satu-satu.
 
-## Rencana lanjutan
+## Catatan per instrumen
 
-Tiga instrumen lain (FGD, Fasda, Fasnas) akan menyusul dengan pola project
-yang sama — kemungkinan besar sebagai file terpisah di `src/` dalam repo
-yang sama, supaya semua instrumen event ini punya satu riwayat versi.
+- **Satuan Pendidikan**: percabangan otomatis untuk blok Evaluasi 2025 —
+  hanya muncul kalau dijawab "Ya" pada gate di awal blok tersebut.
+- **Fasda & Fasnas**: percabangan "hadir / tidak ada" di awal — kalau
+  narasumbernya tidak hadir di sesi FGD, form langsung ke kolom keterangan
+  singkat tanpa memaksa isi seluruh pertanyaan.
+- **FGD**: satu entri mewakili satu sesi (notulensi kelompok), bukan per
+  orang. Identitas Responden dan Identitas Petugas jadi kolom teks bebas
+  (satu baris per orang: Nama - Jabatan - Instansi - No HP) karena Google
+  Form tidak punya tabel baris berulang yang fleksibel. Semua 85 item
+  jawaban bebas dibuat tidak wajib (`setRequired(false)`) — beberapa
+  sub-komponen mungkin tidak relevan di sesi tertentu.
+

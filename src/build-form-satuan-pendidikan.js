@@ -5,7 +5,7 @@
  *
  * CARA PAKAI
  * 1. Buka script.google.com -> New project -> hapus isi default -> tempel seluruh file ini.
- * 2. Jalankan fungsi buildForm() (pilih dari dropdown function di toolbar, lalu Run).
+ * 2. Jalankan fungsi buildFormSatdik() (pilih dari dropdown function di toolbar, lalu Run).
  * 3. Pertama kali jalan, Google minta otorisasi akses Forms + Drive. Izinkan.
  * 4. Setelah selesai, cek Log (View > Logs) — di situ ada Form URL (untuk isi)
  *    dan Edit URL (untuk buka di Google Forms kalau mau cek manual).
@@ -15,27 +15,27 @@
  * KALAU INSTRUMEN BERUBAH NANTI
  * - Tambah pertanyaan baru: tambah objek baru di array QUESTIONS pada bagian yang sesuai.
  * - Ubah pilihan checkbox suatu pertanyaan: edit array `opsi` pada objek pertanyaan itu,
- *   lalu jalankan updateForm() (bukan buildForm() lagi) dengan FORM_ID yang sudah ada.
+ *   lalu jalankan updateFormSatdik() (bukan buildFormSatdik() lagi) dengan FORM_ID_SATDIK yang sudah ada.
  * - JANGAN ubah teks judul pertanyaan (title) untuk pertanyaan yang sudah pernah dijawab —
  *   Google Sheets mengunci kolom respons berdasarkan teks judul persis. Ubah judul = kolom baru,
  *   data lama seperti hilang. Kalau pertanyaan memang harus diganti total, matikan yang lama
  *   (beri prefix "[nonaktif] " di title, jangan dihapus) dan tambah yang baru.
  * - JANGAN hapus pertanyaan yang sudah pernah dijawab dari QUESTIONS. Matikan saja
- *   (set aktif: false), updateForm() akan melewatinya tanpa menghapus item di form.
+ *   (set aktif: false), updateFormSatdik() akan melewatinya tanpa menghapus item di form.
  */
 
 // ID folder Tim Data di Drive (sudah dikonfirmasi sebelumnya)
 var TIM_DATA_FOLDER_ID = '10vC-nbNQZlcNvCpUMcf54xKfNReB41o1';
 
-// ISI DENGAN FORM ID SETELAH buildForm() PERTAMA KALI DIJALANKAN,
-// supaya updateForm() tahu form mana yang mau diedit.
-var FORM_ID = '';
+// ISI DENGAN FORM ID SETELAH buildFormSatdik() PERTAMA KALI DIJALANKAN,
+// supaya updateFormSatdik() tahu form mana yang mau diedit.
+var FORM_ID_SATDIK = '';
 
 // ------------------------------------------------------------------
 // KONFIGURASI PERTANYAAN
 // ------------------------------------------------------------------
 
-var SECTIONS = [
+var SECTIONS_SATDIK = [
   {
     judul: 'Pemahaman Kebijakan BOS Kinerja Terbaik 2026',
     pertanyaan: [
@@ -356,7 +356,7 @@ var SECTIONS = [
 ];
 
 // Bagian kondisional — hanya untuk sekolah penerima BOSP Kinerja Terbaik 2025 juga
-var SECTION_2025 = {
+var SECTION_2025_SATDIK = {
   judul: 'Evaluasi dan Tata Kelola BOS Kinerja Tahun 2025',
   gateTitle: 'Apakah satuan pendidikan ini juga menerima BOSP Kinerja Terbaik Tahun 2025?',
   pertanyaan: [
@@ -398,7 +398,7 @@ var SECTION_2025 = {
 // ------------------------------------------------------------------
 // BUILD — dipanggil sekali di awal untuk membuat form baru
 // ------------------------------------------------------------------
-function buildForm() {
+function buildFormSatdik() {
   var form = FormApp.create('Instrumen Supervisi BOSP Kinerja Terbaik 2026 - Satuan Pendidikan');
   form.setDescription(
     'PANDUAN WAWANCARA BAGI PETUGAS. Instrumen ini TIDAK diisi langsung oleh responden — ' +
@@ -408,52 +408,52 @@ function buildForm() {
   );
   form.setCollectEmail(false);
 
-  addIdentitySection_(form);
+  addIdentitySectionSatdik_(form);
 
-  SECTIONS.forEach(function(section) {
+  SECTIONS_SATDIK.forEach(function(section) {
     form.addPageBreakItem().setTitle(section.judul);
     section.pertanyaan.forEach(function(q) {
-      if (q.aktif) addQuestionItem_(form, q);
+      if (q.aktif) addQuestionItemSatdik_(form, q);
     });
   });
 
-  addSection2025AndClosing_(form);
+  addSection2025AndClosingSatdik_(form);
 
   var ss = SpreadsheetApp.create('Respons - Kuesioner Satuan Pendidikan BOSP 2026');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  moveToTimDataFolder_(ss.getId());
+  moveToTimDataFolderSatdik_(ss.getId());
 
-  Logger.log('FORM_ID (simpan ke variabel FORM_ID di atas untuk updateForm nanti): ' + form.getId());
+  Logger.log('FORM_ID_SATDIK (simpan ke variabel FORM_ID_SATDIK di atas untuk updateFormSatdik nanti): ' + form.getId());
   Logger.log('Link isi (bagikan ke petugas): ' + form.getPublishedUrl());
   Logger.log('Link edit (buka di Google Forms): ' + form.getEditUrl());
   Logger.log('Spreadsheet respons: ' + ss.getUrl());
 }
 
 // ------------------------------------------------------------------
-// UPDATE — dipanggil setelah instrumen direvisi, FORM_ID sudah diisi
+// UPDATE — dipanggil setelah instrumen direvisi, FORM_ID_SATDIK sudah diisi
 // Catatan: ini REBUILD isi form dari QUESTIONS setiap dipanggil.
 // Aman untuk tambah pertanyaan baru atau ubah opsi checkbox.
 // TIDAK aman kalau title pertanyaan lama diubah (lihat catatan di atas).
 // ------------------------------------------------------------------
-function updateForm() {
-  if (!FORM_ID) {
-    Logger.log('FORM_ID belum diisi. Jalankan buildForm() dulu, lalu salin ID-nya ke variabel FORM_ID.');
+function updateFormSatdik() {
+  if (!FORM_ID_SATDIK) {
+    Logger.log('FORM_ID_SATDIK belum diisi. Jalankan buildFormSatdik() dulu, lalu salin ID-nya ke variabel FORM_ID_SATDIK.');
     return;
   }
-  var form = FormApp.openById(FORM_ID);
+  var form = FormApp.openById(FORM_ID_SATDIK);
   var items = form.getItems();
   for (var i = items.length - 1; i >= 0; i--) {
     form.deleteItem(items[i]);
   }
 
-  addIdentitySection_(form);
-  SECTIONS.forEach(function(section) {
+  addIdentitySectionSatdik_(form);
+  SECTIONS_SATDIK.forEach(function(section) {
     form.addPageBreakItem().setTitle(section.judul);
     section.pertanyaan.forEach(function(q) {
-      if (q.aktif) addQuestionItem_(form, q);
+      if (q.aktif) addQuestionItemSatdik_(form, q);
     });
   });
-  addSection2025AndClosing_(form);
+  addSection2025AndClosingSatdik_(form);
 
   Logger.log('Form diperbarui: ' + form.getEditUrl());
 }
@@ -461,7 +461,7 @@ function updateForm() {
 // ------------------------------------------------------------------
 // HELPERS
 // ------------------------------------------------------------------
-function addIdentitySection_(form) {
+function addIdentitySectionSatdik_(form) {
   form.addSectionHeaderItem().setTitle('Identitas Petugas dan Responden');
   form.addTextItem().setTitle('Nama Petugas').setRequired(true);
   form.addDateItem().setTitle('Tanggal Wawancara').setRequired(true);
@@ -474,7 +474,7 @@ function addIdentitySection_(form) {
   form.addTextItem().setTitle('Provinsi').setRequired(true);
 }
 
-function addQuestionItem_(form, q) {
+function addQuestionItemSatdik_(form, q) {
   var title = q.no + '. ' + q.title;
   if (q.tipe === 'PILIHAN') {
     var item = form.addMultipleChoiceItem();
@@ -492,13 +492,13 @@ function addQuestionItem_(form, q) {
 // jawabannya (setChoices) baru dipasang setelah kedua PageBreakItem tujuan
 // selesai dibuat — referensi objeknya tetap valid meski dipasang belakangan,
 // posisi gate di form tidak berubah.
-function addSection2025AndClosing_(form) {
+function addSection2025AndClosingSatdik_(form) {
   var gate = form.addMultipleChoiceItem();
-  gate.setTitle(SECTION_2025.gateTitle).setRequired(true);
+  gate.setTitle(SECTION_2025_SATDIK.gateTitle).setRequired(true);
 
-  var page2025 = form.addPageBreakItem().setTitle(SECTION_2025.judul);
-  SECTION_2025.pertanyaan.forEach(function(q) {
-    if (q.aktif) addQuestionItem_(form, q);
+  var page2025 = form.addPageBreakItem().setTitle(SECTION_2025_SATDIK.judul);
+  SECTION_2025_SATDIK.pertanyaan.forEach(function(q) {
+    if (q.aktif) addQuestionItemSatdik_(form, q);
   });
 
   var pageSaran = form.addPageBreakItem().setTitle('Saran, Rekomendasi, dan Tindak Lanjut');
@@ -511,7 +511,7 @@ function addSection2025AndClosing_(form) {
   ]);
 }
 
-function moveToTimDataFolder_(fileId) {
+function moveToTimDataFolderSatdik_(fileId) {
   var file = DriveApp.getFileById(fileId);
   var timData = DriveApp.getFolderById(TIM_DATA_FOLDER_ID);
   var bulan = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM');

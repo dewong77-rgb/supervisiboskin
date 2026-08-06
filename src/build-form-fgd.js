@@ -18,12 +18,12 @@
  */
 
 var TIM_DATA_FOLDER_ID = '10vC-nbNQZlcNvCpUMcf54xKfNReB41o1';
-var FORM_ID = '';
+var FORM_ID_FGD = '';
 
 // ------------------------------------------------------------------
 // KONFIGURASI — Bagian I: Tindak Lanjut RTL
 // ------------------------------------------------------------------
-var KOMPONEN = [
+var KOMPONEN_FGD = [
   {
     judul: 'I.1 Perencanaan Persiapan (Rapat Koordinasi) di UPT',
     items: [
@@ -179,7 +179,7 @@ var KOMPONEN = [
 // ------------------------------------------------------------------
 // BUILD
 // ------------------------------------------------------------------
-function buildForm() {
+function buildFormFgd() {
   var form = FormApp.create('Notulensi FGD UPT dan Dinas Pendidikan - BOSP Kinerja Terbaik 2026');
   form.setDescription(
     'Notulensi kelompok untuk sesi FGD dengan UPT dan Dinas Pendidikan. Satu entri ' +
@@ -190,36 +190,36 @@ function buildForm() {
   );
   form.setCollectEmail(false);
 
-  addIdentitySection_(form);
+  addIdentitySectionFgd_(form);
 
-  KOMPONEN.forEach(function(komponen) {
+  KOMPONEN_FGD.forEach(function(komponen) {
     form.addPageBreakItem().setTitle(komponen.judul);
     komponen.items.forEach(function(item) {
-      addItem_(form, item);
+      addItemFgd_(form, item);
     });
   });
 
   var ss = SpreadsheetApp.create('Respons - Notulensi FGD BOSP 2026');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
-  moveToTimDataFolder_(ss.getId());
+  moveToTimDataFolderFgd_(ss.getId());
 
-  Logger.log('FORM_ID: ' + form.getId());
+  Logger.log('FORM_ID_FGD: ' + form.getId());
   Logger.log('Link isi: ' + form.getPublishedUrl());
   Logger.log('Link edit: ' + form.getEditUrl());
   Logger.log('Spreadsheet respons: ' + ss.getUrl());
 }
 
-function updateForm() {
-  if (!FORM_ID) { Logger.log('FORM_ID belum diisi.'); return; }
-  var form = FormApp.openById(FORM_ID);
+function updateFormFgd() {
+  if (!FORM_ID_FGD) { Logger.log('FORM_ID_FGD belum diisi.'); return; }
+  var form = FormApp.openById(FORM_ID_FGD);
   var items = form.getItems();
   for (var i = items.length - 1; i >= 0; i--) form.deleteItem(items[i]);
 
-  addIdentitySection_(form);
-  KOMPONEN.forEach(function(komponen) {
+  addIdentitySectionFgd_(form);
+  KOMPONEN_FGD.forEach(function(komponen) {
     form.addPageBreakItem().setTitle(komponen.judul);
     komponen.items.forEach(function(item) {
-      addItem_(form, item);
+      addItemFgd_(form, item);
     });
   });
 
@@ -229,7 +229,7 @@ function updateForm() {
 // ------------------------------------------------------------------
 // HELPERS
 // ------------------------------------------------------------------
-function addIdentitySection_(form) {
+function addIdentitySectionFgd_(form) {
   form.addSectionHeaderItem().setTitle('Identitas Sesi FGD');
   form.addTextItem().setTitle('Nama Notulen/Petugas').setRequired(true);
   form.addDateItem().setTitle('Tanggal Pelaksanaan').setRequired(true);
@@ -244,7 +244,7 @@ function addIdentitySection_(form) {
     .setRequired(true);
 }
 
-function addItem_(form, item) {
+function addItemFgd_(form, item) {
   var help = item.help || '';
   if (item.dokumen) {
     help = (help ? help + ' ' : '') + 'Dokumen pendukung: ' + item.dokumen + '.';
@@ -254,7 +254,7 @@ function addItem_(form, item) {
   if (help) field.setHelpText(help);
 }
 
-function moveToTimDataFolder_(fileId) {
+function moveToTimDataFolderFgd_(fileId) {
   var file = DriveApp.getFileById(fileId);
   var timData = DriveApp.getFolderById(TIM_DATA_FOLDER_ID);
   var bulan = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM');
